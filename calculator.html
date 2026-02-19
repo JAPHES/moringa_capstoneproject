@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tailwind + JavaScript Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+  <main class="w-full max-w-sm">
+    <section class="bg-white rounded-2xl shadow-xl p-5 border border-slate-200">
+      <h1 class="text-2xl font-bold text-slate-800 mb-4">Calculator</h1>
+
+      <input
+        id="display"
+        type="text"
+        value="0"
+        readonly
+        class="w-full h-16 mb-4 text-right text-3xl px-4 rounded-xl border border-slate-300 bg-slate-50 text-slate-900"
+      />
+
+      <div class="grid grid-cols-4 gap-2">
+        <button class="btn bg-rose-500 text-white" data-action="clear">C</button>
+        <button class="btn bg-amber-500 text-white" data-action="delete">DEL</button>
+        <button class="btn bg-slate-700 text-white" data-value="/">/</button>
+        <button class="btn bg-slate-700 text-white" data-value="*">*</button>
+
+        <button class="btn" data-value="7">7</button>
+        <button class="btn" data-value="8">8</button>
+        <button class="btn" data-value="9">9</button>
+        <button class="btn bg-slate-700 text-white" data-value="-">-</button>
+
+        <button class="btn" data-value="4">4</button>
+        <button class="btn" data-value="5">5</button>
+        <button class="btn" data-value="6">6</button>
+        <button class="btn bg-slate-700 text-white" data-value="+">+</button>
+
+        <button class="btn" data-value="1">1</button>
+        <button class="btn" data-value="2">2</button>
+        <button class="btn" data-value="3">3</button>
+        <button class="btn row-span-2 bg-emerald-600 text-white" data-action="equals">=</button>
+
+        <button class="btn col-span-2" data-value="0">0</button>
+        <button class="btn" data-value=".">.</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('.btn');
+    let expression = '';
+
+    function setDisplay(value) {
+      display.value = value || '0';
+    }
+
+    function appendValue(value) {
+      expression += value;
+      setDisplay(expression);
+    }
+
+    function clearAll() {
+      expression = '';
+      setDisplay('0');
+    }
+
+    function deleteLast() {
+      expression = expression.slice(0, -1);
+      setDisplay(expression);
+    }
+
+    function calculate() {
+      if (!expression.trim()) return;
+      try {
+        const result = Function('"use strict"; return (' + expression + ')')();
+        if (!Number.isFinite(result)) {
+          setDisplay('Error');
+          expression = '';
+          return;
+        }
+        expression = String(result);
+        setDisplay(expression);
+      } catch {
+        setDisplay('Error');
+        expression = '';
+      }
+    }
+
+    buttons.forEach((button) => {
+      button.classList.add('h-14', 'rounded-xl', 'font-semibold', 'text-lg', 'shadow-sm', 'hover:opacity-90', 'active:scale-95', 'transition', 'bg-slate-200', 'text-slate-900');
+
+      button.addEventListener('click', () => {
+        const value = button.dataset.value;
+        const action = button.dataset.action;
+
+        if (value) {
+          appendValue(value);
+          return;
+        }
+
+        if (action === 'clear') clearAll();
+        if (action === 'delete') deleteLast();
+        if (action === 'equals') calculate();
+      });
+    });
+
+    window.addEventListener('keydown', (event) => {
+      const key = event.key;
+      if (/^[0-9+\-*/.]$/.test(key)) appendValue(key);
+      if (key === 'Enter' || key === '=') calculate();
+      if (key === 'Backspace') deleteLast();
+      if (key.toLowerCase() === 'c') clearAll();
+    });
+  </script>
+</body>
+</html>
